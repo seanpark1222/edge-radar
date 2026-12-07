@@ -16,7 +16,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/YOUR_APIFY_USERNAME~edgeradar-b2b-battlecard-pricing-monitor/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/seanpark1222~edgeradar-b2b-battlecard-pricing-monitor/run-sync-get-dataset-items",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
