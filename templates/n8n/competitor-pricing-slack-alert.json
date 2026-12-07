@@ -1,0 +1,81 @@
+{
+  "name": "EdgeRadar — Daily Competitor Pricing Change Monitor to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 9 }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily 9AM Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_APIFY_USERNAME~edgeradar-b2b-battlecard-pricing-monitor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\"linear.app\", \"notion.so\", \"vercel.com\"],\n  \"mode\": \"monitor\",\n  \"monitorId\": \"core-competitors\",\n  \"onlyOutputChanges\": true,\n  \"includeSubpages\": true,\n  \"includeDns\": false\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "run-edgeradar",
+      "name": "Run EdgeRadar Monitor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.pricingDiff && $json.pricingDiff.hasChanges }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "filter-changes",
+      "name": "Only Pricing Changes",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/YOUR_SLACK_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"EdgeRadar Alert: {{ $json.domain }} pricing changed [{{ $json.pricingDiff.severity.toUpperCase() }}] — {{ $json.pricingDiff.summary }}\"\n}"
+      },
+      "id": "notify-slack",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 260]
+    }
+  ],
+  "connections": {
+    "Daily 9AM Schedule": {
+      "main": [[{ "node": "Run EdgeRadar Monitor (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run EdgeRadar Monitor (Apify)": {
+      "main": [[{ "node": "Only Pricing Changes", "type": "main", "index": 0 }]]
+    },
+    "Only Pricing Changes": {
+      "main": [[{ "node": "Send Slack Alert", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Monitors competitor SaaS pricing pages daily using EdgeRadar on Apify and sends instant Slack alerts only when prices, tiers, or packaging change."
+  }
+}

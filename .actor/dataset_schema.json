@@ -1,0 +1,47 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string" },
+      "domain": { "type": "string" },
+      "companyName": { "type": "string" },
+      "reachable": { "type": "boolean" }
+    },
+    "additionalProperties": true
+  },
+  "views": {
+    "overview": {
+      "title": "B2B Competitor Overview",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "domain",
+          "companyName",
+          "pricing.lowestPaidMonthlyPrice",
+          "pricing.hasFreePlan",
+          "pricing.hasEnterpriseCustom",
+          "pricingDiff.hasChanges",
+          "pricingDiff.severity",
+          "aiReadiness.readinessScore",
+          "contacts.trust.dmarcPolicy"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordType": { "label": "Type", "format": "text" },
+          "domain": { "label": "Domain", "format": "text" },
+          "companyName": { "label": "Company", "format": "text" },
+          "pricing.lowestPaidMonthlyPrice": { "label": "Entry Price ($/mo)", "format": "number" },
+          "pricing.hasFreePlan": { "label": "Free Plan", "format": "boolean" },
+          "pricing.hasEnterpriseCustom": { "label": "Enterprise", "format": "boolean" },
+          "pricingDiff.hasChanges": { "label": "Price Changed", "format": "boolean" },
+          "pricingDiff.severity": { "label": "Alert Severity", "format": "text" },
+          "aiReadiness.readinessScore": { "label": "AI Score", "format": "number" },
+          "contacts.trust.dmarcPolicy": { "label": "DMARC", "format": "text" }
+        }
+      }
+    }
+  }
+}

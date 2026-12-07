@@ -1,0 +1,21 @@
+{
+  "name": "edge-radar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EdgeRadar — B2B Competitor Battlecard, Pricing Diff & Tech Stack Signal Engine (Apify Actor + Free Web Demo + n8n Templates)",
+  "workspaces": [
+    "packages/core",
+    "apps/apify-actor",
+    "apps/web-demo"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@edgeradar/core && npm run build --workspace=@edgeradar/apify-actor && npm run build --workspace=@edgeradar/web-demo",
+    "test": "npm run test --workspace=@edgeradar/core",
+    "start:actor": "npm run start --workspace=@edgeradar/apify-actor",
+    "start:web": "npm run start --workspace=@edgeradar/web-demo"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

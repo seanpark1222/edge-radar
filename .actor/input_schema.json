@@ -1,0 +1,109 @@
+{
+  "title": "EdgeRadar Input",
+  "description": "Analyze B2B competitor domains for SaaS pricing tiers, pricing changes (diffs), tech stack, contacts, trust signals, and competitive battlecards.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Target Domains or URLs",
+      "type": "array",
+      "description": "List of company domains or URLs to analyze (e.g., linear.app, notion.so, vercel.com). Free Apify accounts preview up to 3 domains per run.",
+      "editor": "stringList",
+      "prefill": ["linear.app", "vercel.com"],
+      "minItems": 1
+    },
+    "mode": {
+      "title": "Execution Mode",
+      "type": "string",
+      "description": "Choose 'battlecard' to compare 2+ competitors & generate a Markdown battlecard, 'monitor' to track pricing changes against previous snapshots, or 'profile' for fast bulk B2B enrichment.",
+      "enum": ["battlecard", "monitor", "profile"],
+      "enumTitles": [
+        "Battlecard Comparison (Profiles + Markdown Battlecard)",
+        "Pricing Change Monitor (Diff against saved snapshot + Webhook alerts)",
+        "Bulk B2B Profile Enrichment (Contacts, Tech Stack, Pricing, Trust)"
+      ],
+      "default": "battlecard",
+      "editor": "select"
+    },
+    "primaryDomain": {
+      "title": "Your Primary Domain (Optional)",
+      "type": "string",
+      "description": "Optional reference domain (e.g., your own SaaS) to anchor the battlecard comparison.",
+      "editor": "textfield"
+    },
+    "monitorId": {
+      "sectionCaption": "Pricing Change Monitor & Alerts",
+      "sectionDescription": "Used in 'monitor' mode to store previous pricing snapshots in a named Key-Value Store and emit alerts when prices or tiers change.",
+      "title": "Monitor Store ID",
+      "type": "string",
+      "description": "Identifier for your persistent pricing snapshot history (letters, numbers, hyphens). Use separate IDs per client or watchlist.",
+      "default": "default",
+      "editor": "textfield"
+    },
+    "onlyOutputChanges": {
+      "title": "Only Output Changed Domains (Monitor Mode)",
+      "type": "boolean",
+      "description": "When enabled in 'monitor' mode, only domains with detected pricing changes (or first-time baselines) are pushed to the dataset.",
+      "default": false
+    },
+    "webhookUrl": {
+      "title": "Slack / Discord / Custom Webhook URL (Optional)",
+      "type": "string",
+      "description": "Automatically send formatted alerts when pricing changes are detected in monitor mode.",
+      "editor": "textfield"
+    },
+    "includeSubpages": {
+      "sectionCaption": "Extraction Depth & Performance",
+      "title": "Crawl Pricing, Contact & Security Subpages",
+      "type": "boolean",
+      "description": "Fetches discovered /pricing, /contact, /about, and /security pages in parallel for deeper extraction.",
+      "default": true
+    },
+    "includeDns": {
+      "title": "Inspect DNS (MX / SPF / DMARC / Verifications)",
+      "type": "boolean",
+      "description": "Queries public DNS records to detect Google Workspace, Microsoft 365, DMARC policy, and verified SaaS integrations.",
+      "default": true
+    },
+    "concurrency": {
+      "title": "Concurrency",
+      "type": "integer",
+      "description": "Number of domains analyzed simultaneously (1–15).",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 15
+    },
+    "timeoutMs": {
+      "title": "Per-Request Timeout (ms)",
+      "type": "integer",
+      "description": "Maximum milliseconds to wait per HTTP fetch.",
+      "default": 12000,
+      "minimum": 3000,
+      "maximum": 30000
+    },
+    "byokAiProvider": {
+      "sectionCaption": "Optional BYOK AI Insights (Bring Your Own Key)",
+      "sectionDescription": "EdgeRadar core extraction is 100% deterministic with zero AI cost. Provide your own OpenAI or Gemini API key to append AI positioning & sales talking points.",
+      "title": "BYOK AI Provider",
+      "type": "string",
+      "enum": ["none", "openai", "gemini"],
+      "enumTitles": ["Disabled (Zero LLM cost)", "OpenAI (gpt-4o-mini)", "Google Gemini (gemini-2.0-flash)"],
+      "default": "none",
+      "editor": "select"
+    },
+    "byokAiApiKey": {
+      "title": "BYOK API Key",
+      "type": "string",
+      "description": "Your own OpenAI or Gemini API key. Never stored or logged.",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "byokAiModel": {
+      "title": "BYOK Model Override (Optional)",
+      "type": "string",
+      "description": "Optional model override (defaults to gpt-4o-mini for OpenAI, gemini-2.0-flash for Gemini).",
+      "editor": "textfield"
+    }
+  },
+  "required": ["domains"]
+}

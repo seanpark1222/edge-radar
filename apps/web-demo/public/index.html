@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeRadar — Instant B2B Competitor Battlecard &amp; Pricing Signal Engine</title>
+  <meta
+    name="description"
+    content="Compare any two B2B SaaS websites in seconds: extract pricing tiers, 70+ tech stack signals, verified public contacts, enterprise trust readiness, and Notion-ready Markdown battlecards."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" id="brand-logo">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">EdgeRadar</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#analyzer" class="nav-link">Live Battlecard</a>
+        <a href="#automate" class="nav-link">Daily Alerts &amp; MCP</a>
+        <a
+          href="https://apify.com/store"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+          id="nav-apify-cta"
+        >
+          Run on Apify Store
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="analyzer">
+      <div class="container">
+        <div class="hero-copy">
+          <h1>Turn any two SaaS domains into a live competitive battlecard.</h1>
+          <p class="hero-lead">
+            EdgeRadar parses public pricing pages, 70+ tech stack signatures, DNS/DMARC posture,
+            hiring ATS signals, and AI search readiness in seconds — with zero browser bloat and
+            optional automated pricing-change alerts.
+          </p>
+        </div>
+
+        <form id="analyze-form" class="analyzer-card" novalidate>
+          <div class="input-grid">
+            <div class="field">
+              <label for="domain-a">Company A (Your product or competitor)</label>
+              <input
+                type="text"
+                id="domain-a"
+                name="domainA"
+                placeholder="e.g. linear.app"
+                value="linear.app"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="vs-divider" aria-hidden="true">vs</div>
+            <div class="field">
+              <label for="domain-b">Company B (Competitor — optional for single profile)</label>
+              <input
+                type="text"
+                id="domain-b"
+                name="domainB"
+                placeholder="e.g. vercel.com"
+                value="vercel.com"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="analyzer-footer">
+            <div class="presets" aria-label="Example comparisons">
+              <span class="presets-label">Try preset:</span>
+              <button type="button" class="preset-btn" data-a="linear.app" data-b="vercel.com">
+                linear.app vs vercel.com
+              </button>
+              <button type="button" class="preset-btn" data-a="stripe.com" data-b="paddle.com">
+                stripe.com vs paddle.com
+              </button>
+              <button type="button" class="preset-btn" data-a="posthog.com" data-b="plausible.io">
+                posthog.com vs plausible.io
+              </button>
+            </div>
+            <button type="submit" id="run-analysis-btn" class="btn btn-primary">
+              Generate Battlecard
+            </button>
+          </div>
+        </form>
+
+        <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-section hidden" aria-label="Analysis results">
+      <div class="container">
+        <div class="results-header">
+          <div>
+            <h2 id="results-heading">Competitive Intelligence Report</h2>
+            <p id="results-meta" class="muted"></p>
+          </div>
+          <div class="results-actions">
+            <button type="button" id="copy-markdown-btn" class="btn btn-secondary btn-sm">
+              Copy Markdown
+            </button>
+            <button type="button" id="download-json-btn" class="btn btn-secondary btn-sm">
+              Download JSON
+            </button>
+          </div>
+        </div>
+
+        <div id="takeaways-panel" class="panel takeaways-panel hidden">
+          <h3>Executive Takeaways</h3>
+          <ul id="takeaways-list" class="takeaways-list"></ul>
+        </div>
+
+        <div id="profiles-grid" class="profiles-grid"></div>
+
+        <div id="tech-diff-panel" class="panel hidden">
+          <h3>Tech Stack Differentiation</h3>
+          <div id="tech-diff-content" class="tech-diff-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="markdown" id="tab-markdown" role="tab">
+              Notion / Slack Markdown
+            </button>
+            <button type="button" class="tab-btn" data-tab="json" id="tab-json" role="tab">
+              Structured JSON API Output
+            </button>
+          </div>
+          <pre id="markdown-output" class="code-box"></pre>
+          <pre id="json-output" class="code-box hidden"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="automate" class="automate-section">
+      <div class="container">
+        <div class="section-intro">
+          <h2>Scale beyond 2 domains with automated pricing alerts &amp; bulk runs</h2>
+          <p class="muted">
+            This free demo previews up to 2 domains on demand. Run EdgeRadar on Apify Store for
+            pay-per-event bulk enrichment, scheduled daily pricing diffs, n8n Slack alerts, and AI agent MCP tools.
+          </p>
+        </div>
+
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <div class="workflow-kicker">Pay-Per-Event API</div>
+            <h3>Bulk B2B Enrichment &amp; Battlecards</h3>
+            <p>
+              Feed 100 to 10,000 domains directly from Google Maps or CRM exports. Pay only for
+              reachable domains — failed URLs cost $0.
+            </p>
+            <dl class="rate-list">
+              <div><dt>Company Profile</dt><dd>$0.015 / domain</dd></div>
+              <div><dt>Pricing Monitor Check</dt><dd>$0.002 / check</dd></div>
+              <div><dt>Price Change Alert</dt><dd>$0.025 / change</dd></div>
+              <div><dt>Battlecard Report</dt><dd>$0.030 / report</dd></div>
+            </dl>
+            <a
+              href="https://apify.com/store"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary full-width"
+              id="apify-bulk-cta"
+            >
+              Open EdgeRadar on Apify Store
+            </a>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-kicker">Ready-to-Import Templates</div>
+            <h3>Daily Competitor Pricing Alerts in n8n</h3>
+            <p>
+              Import our pre-built n8n workflow to check competitor pricing pages every morning at 9 AM
+              and notify your Slack channel only when prices or tiers actually change.
+            </p>
+            <div class="template-links">
+              <a
+                href="/templates/competitor-pricing-slack-alert.json"
+                download
+                class="btn btn-secondary full-width"
+                id="download-n8n-monitor"
+              >
+                Download Pricing Monitor n8n JSON
+              </a>
+              <a
+                href="/templates/b2b-lead-battlecard-enrichment.json"
+                download
+                class="btn btn-secondary full-width"
+                id="download-n8n-battlecard"
+              >
+                Download Battlecard Webhook n8n JSON
+              </a>
+            </div>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-kicker">AI Agent &amp; MCP Ready</div>
+            <h3>Connect to Claude, Cursor &amp; Agents</h3>
+            <p>
+              Expose EdgeRadar as a live MCP tool via Apify MCP Server so AI agents can pull
+              verified competitor pricing and tech stacks autonomously.
+            </p>
+            <pre class="mini-code" id="mcp-snippet">{
+  "mcpServers": {
+    "edgeradar": {
+      "url": "https://mcp.apify.com/?tools=YOUR_USERNAME/edgeradar-b2b-battlecard-pricing-monitor"
+    }
+  }
+}</pre>
+            <button type="button" id="copy-mcp-btn" class="btn btn-secondary full-width">
+              Copy MCP Config
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>EdgeRadar — Public B2B Metadata &amp; Pricing Signal Engine</span>
+      <span class="muted">Reads only public non-login pages &amp; DNS records.</span>
+    </div>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

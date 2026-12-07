@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "edgeradar-b2b-battlecard-pricing-monitor",
+  "title": "EdgeRadar — B2B Competitor Battlecard, Pricing Diff & Tech Stack Signal API",
+  "description": "4-in-1 B2B competitive intelligence engine: extracts SaaS pricing tiers & change diffs, 70+ tech stack signals (HTML/headers/DNS), verified public contacts/ATS/Trust Centers, and Notion-ready Markdown battlecards. Zero-proxy, MCP & x402 ready.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "EdgeRadar Output",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Structured Company Profiles & Pricing Diffs",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "battlecardMarkdown": {
+      "type": "string",
+      "title": "Competitive Battlecard (Markdown)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/BATTLECARD.md"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run Summary JSON",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}
