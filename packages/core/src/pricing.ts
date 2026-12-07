@@ -53,14 +53,16 @@ function parseNumber(raw: string): number | null {
 
 function detectUnit(context: string): string {
   const lower = context.toLowerCase();
+  const hasPerMonth = /\/\s*(mo|month)\b|per\s+month|\bmonthly\b/.test(lower);
+  const hasPerYear = /\/\s*(year|yr)\b|per\s+year/.test(lower);
   if (/per\s+(user|seat|member|editor)|\/\s*(user|seat|member|editor)/.test(lower)) {
-    return /year|yr|annual/.test(lower) ? '/user/year' : '/user/month';
+    return hasPerYear && !hasPerMonth ? '/user/year' : '/user/month';
   }
-  if (/\/\s*(year|yr)\b|per\s+year|annually|billed\s+yearly/.test(lower)) {
-    return '/year';
-  }
-  if (/\/\s*(mo|month)\b|per\s+month|monthly/.test(lower)) {
+  if (hasPerMonth) {
     return '/month';
+  }
+  if (hasPerYear) {
+    return '/year';
   }
   return '/month';
 }
@@ -95,9 +97,10 @@ function extractPriceFromBlock(blockText: string): {
   }
 
   if (matches.length > 0) {
-    const first = matches[0];
+    // Prefer subscription-scale prices (>= 1 or exact 0) over micro usage-unit numbers like $0.05/req
+    const first = matches.find((item) => item.value === 0 || item.value >= 1) ?? matches[0];
     const currency = CURRENCY_SYMBOLS[first.symbol] ?? 'USD';
-    const nearby = compact.slice(Math.max(0, first.index - 20), first.index + first.raw.length + 45);
+    const nearby = compact.slice(Math.max(0, first.index - 15), first.index + first.raw.length + 35);
     const unit = detectUnit(nearby);
     const isFree = first.value === 0;
 
@@ -210,8 +213,13 @@ export function extractPricingSnapshot(html: string, pricingUrl?: string): Prici
 
   const tierMap = new Map<string, PricingTier>();
 
-  // Scan headings that match canonical SaaS pricing tier names
-  mainRoot.find('h1, h2, h3, h4, th, [class*="tier"], [class*="plan"]').each((_, el) => {
+  // Scan headings and compact leaf labels that match canonical SaaS pricing tier names
+  mainRoot.find('h1, h2, h3, h4, th, p, span, strong, [class*="tier"], [class*="plan"]').each((_, el) => {
+    const tag = $(el).prop('tagName')?.toLowerCase() ?? '';
+    // For non-heading elements (p/span/strong), require leaf-like nodes to avoid matching nav/buttons
+    if ((tag === 'p' || tag === 'span' || tag === 'strong') && ($(el).children().length > 1 || $(el).closest('nav, footer, button, a').length > 0)) {
+      return;
+    }
     const headingText = $(el).text().replace(/\s+/g, ' ').trim();
     if (!headingText || headingText.length > 32) return;
     if (!TIER_NAME_RE.test(headingText)) return;
@@ -254,6 +262,14 @@ export function extractPricingSnapshot(html: string, pricingUrl?: string): Prici
     if (cardText.length > 3500) return; // Avoid swallowing the entire page
 
     const extracted = extractPriceFromBlock(cardText);
+    // Skip add-on rows like "Custom Domain $0.125/hr" or headings with zero price/custom signal on non-heading tags
+    if (key === 'custom' && extracted.priceMonthly !== null && extracted.priceMonthly < 1) {
+      return;
+    }
+    if ((tag === 'p' || tag === 'span' || tag === 'strong') && extracted.priceMonthly === null && !extracted.isCustomContact && !extracted.isFree) {
+      return;
+    }
+
     const highlights: string[] = [];
     card.find('li').each((__, li) => {
       const itemText = $(li).text().replace(/\s+/g, ' ').trim();

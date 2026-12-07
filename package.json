@@ -10,7 +10,8 @@
     "apps/web-demo"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@edgeradar/core && npm run build --workspace=@edgeradar/apify-actor && npm run build --workspace=@edgeradar/web-demo",
+    "sync:config": "node scripts/sync-config.mjs",
+    "build": "npm run sync:config && npm run build --workspace=@edgeradar/core && npm run build --workspace=@edgeradar/apify-actor && npm run build --workspace=@edgeradar/web-demo",
     "test": "npm run test --workspace=@edgeradar/core",
     "start:actor": "npm run start --workspace=@edgeradar/apify-actor",
     "start:web": "npm run start --workspace=@edgeradar/web-demo"

@@ -16,6 +16,27 @@ const copyMarkdownBtn = document.getElementById('copy-markdown-btn');
 const downloadJsonBtn = document.getElementById('download-json-btn');
 const copyMcpBtn = document.getElementById('copy-mcp-btn');
 const mcpSnippet = document.getElementById('mcp-snippet');
+const navApifyCta = document.getElementById('nav-apify-cta');
+const bulkApifyCta = document.getElementById('apify-bulk-cta');
+
+const appCfg = window.EDGERADAR_CONFIG || {};
+if (appCfg.apifyActorUrl) {
+  if (navApifyCta) navApifyCta.href = appCfg.apifyActorUrl;
+  if (bulkApifyCta) bulkApifyCta.href = appCfg.apifyActorUrl;
+}
+if (appCfg.apifyMcpUrl && mcpSnippet) {
+  mcpSnippet.textContent = JSON.stringify(
+    {
+      mcpServers: {
+        edgeradar: {
+          url: appCfg.apifyMcpUrl,
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
 
 let lastResponse = null;
 

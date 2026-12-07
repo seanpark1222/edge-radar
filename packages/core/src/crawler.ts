@@ -305,6 +305,8 @@ export function discoverKeyPages(html: string, baseUrl: string): DiscoveredPages
     },
   ];
 
+  let bestPricingScore = -1;
+
   $('a[href]').each((_, el) => {
     const rawHref = $(el).attr('href')?.trim();
     if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) {
@@ -322,8 +324,27 @@ export function discoverKeyPages(html: string, baseUrl: string): DiscoveredPages
     const linkHost = resolved.hostname.replace(/^www\./, '');
     const isSameOrg = linkHost === baseHost || linkHost.endsWith(`.${baseHost}`);
     const text = $(el).text().replace(/\s+/g, ' ').trim();
+    const pathname = resolved.pathname.toLowerCase();
+
+    // Prioritize exact /pricing over generic /subscriptions or /billing sub-paths
+    if (isSameOrg) {
+      let pricingScore = -1;
+      if (/^\/pricing\/?$/.test(pathname)) pricingScore = 100;
+      else if (/^\/plans\/?$/.test(pathname)) pricingScore = 85;
+      else if (/\/pricing(\/|$)/.test(pathname)) pricingScore = 75;
+      else if (/^\s*(pricing|plans\s*&\s*pricing)\s*$/i.test(text)) pricingScore = 70;
+      else if (/\/plans(\/|$)/.test(pathname)) pricingScore = 60;
+      else if (/\/packages(\/|$)/.test(pathname)) pricingScore = 40;
+      else if (/\/subscriptions?(\/|$)/.test(pathname)) pricingScore = 15;
+
+      if (pricingScore > bestPricingScore) {
+        bestPricingScore = pricingScore;
+        discovered.pricing = resolved.href;
+      }
+    }
 
     for (const rule of patterns) {
+      if (rule.key === 'pricing') continue;
       if (discovered[rule.key]) continue;
       if (!isSameOrg && !rule.allowExternal) continue;
       if (rule.pathRe.test(resolved.pathname) || (isSameOrg && rule.textRe.test(text))) {

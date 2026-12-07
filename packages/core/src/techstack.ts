@@ -22,7 +22,7 @@ const TECH_SIGNATURES: TechSignature[] = [
   { name: 'Recurly', category: 'Payments & Billing', htmlPatterns: [/js\.recurly\.com/i] },
   { name: 'PayPal', category: 'Payments & Billing', htmlPatterns: [/paypal\.com\/sdk\/js|paypalobjects\.com/i] },
   { name: 'Braintree', category: 'Payments & Billing', htmlPatterns: [/js\.braintreegateway\.com/i] },
-  { name: 'Polar', category: 'Payments & Billing', htmlPatterns: [/polar\.sh/i] },
+  { name: 'Polar', category: 'Payments & Billing', htmlPatterns: [/api\.polar\.sh|buy\.polar\.sh|polar\.sh\/checkout/i] },
 
   // CRM & Sales
   { name: 'HubSpot', category: 'CRM & Sales', htmlPatterns: [/js\.hs-scripts\.com|js\.hsforms\.net|js\.hubspot\.com|hs-analytics/i], dnsTxtPatterns: [/hubspot-developer-verification|hs-domain-verification/i] },
@@ -87,8 +87,8 @@ const TECH_SIGNATURES: TechSignature[] = [
   { name: 'Auth0', category: 'Auth & Identity', htmlPatterns: [/cdn\.auth0\.com|auth0\.com\/js/i] },
   { name: 'Clerk', category: 'Auth & Identity', htmlPatterns: [/clerk\.browser\.js|clerk\.accounts\.dev/i] },
   { name: 'Okta', category: 'Auth & Identity', htmlPatterns: [/oktacdn\.com/i], dnsTxtPatterns: [/okta-verification/i] },
-  { name: 'WorkOS', category: 'Auth & Identity', htmlPatterns: [/workos\.com/i] },
-  { name: 'Supabase', category: 'Auth & Identity', htmlPatterns: [/supabase\.co/i] },
+  { name: 'WorkOS', category: 'Auth & Identity', htmlPatterns: [/api\.workos\.com|cdn\.workos\.com/i] },
+  { name: 'Supabase', category: 'Auth & Identity', htmlPatterns: [/[a-z0-9-]+\.supabase\.co\/(rest|auth|storage|realtime|functions)|@supabase\/supabase-js/i] },
 
   // Monitoring & DevTools
   { name: 'Sentry', category: 'Monitoring & DevTools', htmlPatterns: [/browser\.sentry-cdn\.com|sentry\.io\/api/i] },

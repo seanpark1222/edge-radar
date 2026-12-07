@@ -208,3 +208,44 @@ test('generateBattlecard produces markdown comparison table and takeaways', () =
   assert.ok(report.markdown.includes('$15/mo'));
   assert.ok(report.markdown.includes('$49/mo'));
 });
+
+test('regression: discoverKeyPages prioritizes /pricing over /billing/subscriptions', async () => {
+  const { discoverKeyPages } = await import('../src/index.js');
+  const html = `
+    <nav>
+      <a href="/billing/subscriptions">Subscriptions</a>
+      <a href="/pricing">Pricing</a>
+    </nav>
+  `;
+  const pages = discoverKeyPages(html, 'https://www.paddle.com/');
+  assert.equal(pages.pricing, 'https://www.paddle.com/pricing');
+});
+
+test('regression: monthly price billed yearly is NOT divided by 12', () => {
+  const html = `
+    <main>
+      <div><h3>Starter</h3><p>$9 / month billed yearly</p></div>
+      <div><h3>Growth</h3><p>$19 / month (billed annually)</p></div>
+    </main>
+  `;
+  const snap = extractPricingSnapshot(html, 'https://plausible.io/');
+  const starter = snap.tiers.find((t) => t.name === 'Starter');
+  const growth = snap.tiers.find((t) => t.name === 'Growth');
+  assert.equal(starter?.priceMonthly, 9);
+  assert.equal(growth?.priceMonthly, 19);
+  assert.equal(snap.lowestPaidMonthlyPrice, 9);
+});
+
+test('regression: customer mention of supabase.co does not trigger false positive tech detection', () => {
+  const page: FetchedPage = {
+    url: 'https://stripe.com',
+    finalUrl: 'https://stripe.com/',
+    status: 200,
+    ok: true,
+    headers: {},
+    html: '<html><body><a href="https://supabase.co">Customer story: Supabase uses Stripe</a></body></html>',
+  };
+  const { items } = detectTechStack([page]);
+  assert.equal(items.some((i) => i.name === 'Supabase'), false);
+});
+

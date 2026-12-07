@@ -1,0 +1,56 @@
+{
+  "name": "EdgeRadar — Instant B2B Competitor Battlecard Generator (Webhook -> Notion/Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "edgeradar-battlecard",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger (POST domains)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_APIFY_USERNAME~edgeradar-b2b-battlecard-pricing-monitor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.body.domains || [\"linear.app\", \"vercel.com\"]) }},\n  \"mode\": \"battlecard\",\n  \"includeSubpages\": true,\n  \"includeDns\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "run-battlecard",
+      "name": "Generate Battlecard via EdgeRadar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst battlecard = items.find(i => i.recordType === 'battlecard');\nconst profiles = items.filter(i => i.recordType === 'company_profile');\nreturn [{ json: { battlecardMarkdown: battlecard?.markdown || '', keyTakeaways: battlecard?.keyTakeaways || [], profiles } }];"
+      },
+      "id": "format-response",
+      "name": "Extract Battlecard Markdown",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (POST domains)": {
+      "main": [[{ "node": "Generate Battlecard via EdgeRadar", "type": "main", "index": 0 }]]
+    },
+    "Generate Battlecard via EdgeRadar": {
+      "main": [[{ "node": "Extract Battlecard Markdown", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Accepts a list of competitor domains via webhook, generates a structured B2B competitive battlecard (pricing, tech stack, trust signals, Markdown) via EdgeRadar on Apify, and returns it ready for Notion or CRM."
+  }
+}
