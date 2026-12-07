@@ -5,5 +5,5 @@ window.EDGERADAR_CONFIG = {
   "actorSlug": "edgeradar-b2b-battlecard-pricing-monitor",
   "apifyActorUrl": "https://apify.com/seanpark1222/edgeradar-b2b-battlecard-pricing-monitor",
   "apifyMcpUrl": "https://mcp.apify.com/?tools=seanpark1222/edgeradar-b2b-battlecard-pricing-monitor",
-  "webDemoUrl": "https://edge-radar.vercel.app"
+  "webDemoUrl": "https://edge-radar-ten.vercel.app"
 };
