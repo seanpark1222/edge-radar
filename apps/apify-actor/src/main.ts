@@ -30,7 +30,7 @@ interface ActorInput {
 const FREE_PLAN_DOMAIN_CAP = 3;
 
 function sanitizeStoreKey(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9._-]/g, '_').slice(0, 120) || 'default';
+  return value.toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 120) || 'default';
 }
 
 function sanitizeStoreName(monitorId: string): string {
@@ -147,7 +147,7 @@ try {
       // Monitor mode: compare against previous snapshot in persistent Key-Value Store
       let shouldPush = true;
       if (mode === 'monitor' && monitorStore) {
-        const snapshotKey = `${sanitizeStoreKey(profile.domain)}.json`;
+        const snapshotKey = sanitizeStoreKey(profile.domain);
         const prevSnapshot = await monitorStore.getValue<PricingSnapshot>(snapshotKey);
         const diff = diffPricingSnapshots(profile.domain, prevSnapshot, profile.pricing);
         profile.pricingDiff = diff;
