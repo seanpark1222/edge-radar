@@ -1,15 +1,15 @@
 # EdgeRadar Launch & Free Distribution Kit (Copy-Paste Ready)
 
 > 배포 직후 **마케팅 비용 \$0**으로 초기 실사용량과 첫 \$1 매출을 만들기 위한 영문 등록·홍보 문구 모음입니다.
-> `[WEB_DEMO_URL]`은 Vercel 주소, `[APIFY_ACTOR_URL]`은 본인 Apify Actor 주소로 바꿔 바로 붙여넣기 하세요.
+> 모든 링크가 실제 배포 주소(`https://edge-radar-ten.vercel.app`, `https://apify.com/seanpark1222/edgeradar-b2b-battlecard-pricing-monitor`)로 채워져 있어 그대로 복사·붙여넣기 하시면 됩니다.
 
 ---
 
 ## 1. Apify Store SEO 등록 세팅
 
-* **Title**: `EdgeRadar — B2B Competitor Battlecard, Pricing Diff & Tech Stack API`
+* **Title**: `EdgeRadar — B2B Battlecard, Pricing Diff & Tech Stack API`
 * **Icon**: 저장소 내 `assets/edgeradar-icon.jpg` 업로드
-* **Categories**: `Business`, `Lead generation`, `AI`, `Automation`
+* **Categories**: `Business`, `Lead generation`, `AI`
 * **Short Description (SEO 최적화)**:
   > Extract SaaS pricing tiers, automated price-change diffs, 70+ B2B tech stack & DNS signals, verified public contacts, Trust Centers, and Notion-ready Markdown battlecards from any domain list. Zero-proxy, 256MB lightweight, MCP & n8n ready.
 
@@ -39,7 +39,7 @@
   >
   > I built a lightweight B2B competitive intelligence tool called EdgeRadar that analyzes any two SaaS domains in ~3 seconds using pure HTTP + HTML + DNS (no Playwright/browser overhead, no LLM required by default).
   >
-  > Free live preview (2 domains, no signup): [WEB_DEMO_URL]
+  > Free live preview (2 domains, no signup): https://edge-radar-ten.vercel.app
   >
   > What it extracts:
   > - Structured SaaS pricing tiers, entry price, free plan / trial / enterprise signals
@@ -47,7 +47,7 @@
   > - Public role-based contacts, ATS hiring providers (Greenhouse/Lever/Ashby), Trust Centers (Vanta/Drata), and `/llms.txt` AI readiness score
   > - A copy-ready Markdown battlecard for Notion/Slack
   >
-  > For scheduled daily pricing-change diff alerts (with Slack/Discord webhooks) or bulk 1,000+ domain runs, I also packaged it as a pay-per-event Apify Actor + n8n template: [APIFY_ACTOR_URL]
+  > For scheduled daily pricing-change diff alerts (with Slack/Discord webhooks) or bulk 1,000+ domain runs, I also packaged it as a pay-per-event Apify Actor + n8n template: https://apify.com/seanpark1222/edgeradar-b2b-battlecard-pricing-monitor
   >
   > Would love feedback on edge cases where SaaS pricing pages are tricky to parse!
 
@@ -60,7 +60,7 @@
 * **Body**:
   > Whenever we needed a quick competitor battlecard (pricing tiers, free vs paid motion, tech stack, SOC 2/DMARC posture, `/llms.txt` readiness), I was opening 10 tabs per competitor and copying into Notion manually.
   >
-  > So I built **EdgeRadar** — drop in two domains (like `linear.app` vs `vercel.com` or your SaaS vs a rival) and it generates a structured comparison + copy-ready Markdown battlecard in ~3 seconds, completely free (no login): [WEB_DEMO_URL]
+  > So I built **EdgeRadar** — drop in two domains (like `linear.app` vs `vercel.com` or your SaaS vs a rival) and it generates a structured comparison + copy-ready Markdown battlecard in ~3 seconds, completely free (no login): https://edge-radar-ten.vercel.app
   >
   > If you also want daily automated Slack alerts when a competitor changes their pricing page, there's an n8n workflow template included at the bottom of the page. Happy to hear what signals would make this more useful for your sales/PMM workflow!
 
@@ -71,12 +71,12 @@
   > 1. **Daily Pricing Diff → Slack Alert**: Checks your competitor list every morning, compares against the previous snapshot, and only fires Slack when a price increases/decreases or a tier is added/removed (zero noise).
   > 2. **Webhook → Instant Battlecard Markdown**: Pass 2+ domains via webhook and get back a Notion-ready battlecard (pricing + 70+ tech stack + trust/ATS signals).
   >
-  > You can test the live engine free (no signup) and download both n8n JSONs here: [WEB_DEMO_URL]
+  > You can test the live engine free (no signup) and download both n8n JSONs here: https://edge-radar-ten.vercel.app
 
 ---
 
 ## 5. MCP 디렉토리 등록 (`mcp.so`, `smithery.ai`, `glama.ai`)
 
 * **Name**: `EdgeRadar B2B Competitor & Pricing Monitor MCP`
-* **Endpoint**: `https://mcp.apify.com/?tools=YOUR_APIFY_USERNAME/edgeradar-b2b-battlecard-pricing-monitor`
+* **Endpoint**: `https://mcp.apify.com/?tools=seanpark1222/edgeradar-b2b-battlecard-pricing-monitor`
 * **Capabilities**: Give Claude/Cursor/AI agents real-time access to competitor SaaS pricing tiers, historical pricing diffs, B2B tech stacks, DMARC/Trust Centers, and Markdown battlecard generation.
