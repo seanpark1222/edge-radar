@@ -1,17 +1,105 @@
 {
-  "name": "EdgeRadar — Daily Competitor Pricing Change Monitor to Slack",
+  "name": "EdgeRadar — Daily Competitor SaaS Pricing Change Monitor to Slack",
   "nodes": [
     {
       "parameters": {
+        "content": "## EdgeRadar: Daily Competitor SaaS Pricing Change Monitor\n\nThis workflow automatically monitors your competitors' `/pricing` pages every morning, compares live pricing tiers against your previous snapshot, and sends formatted Slack alerts **only when prices, tiers, or packaging actually change**.\n\n### Setup (3 minutes)\n1. Open **Configure Watchlist** and edit your competitor `domains` list and `monitorId`.\n2. Open **Run EdgeRadar Monitor (Apify)** and select **HTTP Header Auth** (`Name`: `Authorization`, `Value`: `Bearer YOUR_APIFY_TOKEN`).\n3. Replace the Slack Incoming Webhook URLs in **Send Urgent Slack Alert** and **Send Standard Digest**.\n4. Activate the workflow to run every morning at 9:00 AM.\n\n- Live Free Demo: https://edge-radar-ten.vercel.app\n- Apify Actor: https://apify.com/seanpark1222/edgeradar-b2b-battlecard-pricing-monitor",
+        "height": 340,
+        "width": 520,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note — Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, -140]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Schedule & Watchlist\nRuns daily at 9 AM and loads your target competitor domains + persistent `monitorId` so EdgeRadar remembers yesterday's pricing snapshot.",
+        "height": 140,
+        "width": 440,
+        "color": 6
+      },
+      "id": "sticky-step1",
+      "name": "Sticky Note — Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 440]
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: Live Extraction & Diff Filter\nCalls the EdgeRadar Apify Actor in `monitor` mode and filters out unchanged domains so your team gets zero alert fatigue.",
+        "height": 140,
+        "width": 460,
+        "color": 5
+      },
+      "id": "sticky-step2",
+      "name": "Sticky Note — Step 2",
+      "typeVersion": 1,
+      "position": [680, 440]
+    },
+    {
+      "parameters": {
+        "content": "### Step 3: Severity Routing & Slack Alerts\nFormats exact `%` price deltas and tier changes, then routes high-severity price shifts to an urgent Slack alert and minor updates to a standard digest.",
+        "height": 140,
+        "width": 640,
+        "color": 3
+      },
+      "id": "sticky-step3",
+      "name": "Sticky Note — Step 3",
+      "typeVersion": 1,
+      "position": [1220, 440]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 9 }]
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
         }
       },
       "id": "schedule-trigger",
       "name": "Daily 9AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300]
+      "position": [200, 260]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-domains",
+              "name": "domains",
+              "value": "={{ ['linear.app', 'notion.so', 'vercel.com'] }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-monitor-id",
+              "name": "monitorId",
+              "value": "core-competitors",
+              "type": "string"
+            },
+            {
+              "id": "assign-include-subpages",
+              "name": "includeSubpages",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "configure-watchlist",
+      "name": "Configure Watchlist",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 260]
     },
     {
       "parameters": {
@@ -21,61 +109,199 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"domains\": [\"linear.app\", \"notion.so\", \"vercel.com\"],\n  \"mode\": \"monitor\",\n  \"monitorId\": \"core-competitors\",\n  \"onlyOutputChanges\": true,\n  \"includeSubpages\": true,\n  \"includeDns\": false\n}",
-        "options": { "timeout": 120000 }
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, mode: 'monitor', monitorId: $json.monitorId, onlyOutputChanges: true, includeSubpages: $json.includeSubpages, includeDns: false }) }}",
+        "options": {
+          "timeout": 120000
+        }
       },
       "id": "run-edgeradar",
       "name": "Run EdgeRadar Monitor (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [720, 260]
     },
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
             {
-              "value1": "={{ $json.pricingDiff && $json.pricingDiff.hasChanges }}",
-              "value2": true
+              "id": "cond-has-changes",
+              "leftValue": "={{ Boolean($json.pricingDiff && $json.pricingDiff.hasChanges) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "filter-changes",
       "name": "Only Pricing Changes",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [740, 300]
+      "position": [980, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(({ json }) => {\n  const diff = json.pricingDiff || {};\n  const severity = (diff.severity || 'medium').toLowerCase();\n  const icon = severity === 'high' ? '🚨' : severity === 'medium' ? '⚠️' : 'ℹ️';\n  const entryPrice = json.pricing?.lowestPaidMonthlyPrice != null\n    ? `$${json.pricing.lowestPaidMonthlyPrice}/mo`\n    : 'Custom / N/A';\n  const changes = Array.isArray(diff.changes) ? diff.changes : [];\n  const changeLines = changes.length > 0\n    ? changes.map((c) => `• ${c.summary || c.description || JSON.stringify(c)}`).join('\\n')\n    : `• ${diff.summary || 'Pricing page structure updated'}`;\n\n  const slackText = [\n    `${icon} *EdgeRadar Pricing Alert — ${json.companyName || json.domain}* (${json.domain})`,\n    `*Severity:* ${severity.toUpperCase()} | *Current Entry Price:* ${entryPrice}`,\n    `*Detected Changes:*`,\n    changeLines,\n    `Checked at: ${json.analyzedAt || new Date().toISOString()}`\n  ].join('\\n');\n\n  return {\n    json: {\n      domain: json.domain,\n      companyName: json.companyName || json.domain,\n      severity,\n      isHighSeverity: severity === 'high',\n      slackText,\n      pricingDiff: diff\n    }\n  };\n});"
+      },
+      "id": "format-alert",
+      "name": "Format Slack Pricing Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1240, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high-severity",
+              "leftValue": "={{ $json.isHighSeverity }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "route-severity",
+      "name": "High Severity Alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1500, 220]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://hooks.slack.com/services/REPLACE/WITH/YOUR_SLACK_WEBHOOK",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/URGENT_SLACK_WEBHOOK",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"text\": \"EdgeRadar Alert: {{ $json.domain }} pricing changed [{{ $json.pricingDiff.severity.toUpperCase() }}] — {{ $json.pricingDiff.summary }}\"\n}"
+        "jsonBody": "={{ JSON.stringify({ text: '<!channel>\\n' + $json.slackText }) }}",
+        "options": {}
       },
-      "id": "notify-slack",
-      "name": "Send Slack Alert",
+      "id": "notify-slack-urgent",
+      "name": "Send Urgent Slack Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1000, 260]
+      "position": [1780, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/DIGEST_SLACK_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}",
+        "options": {}
+      },
+      "id": "notify-slack-digest",
+      "name": "Send Standard Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 320]
     }
   ],
   "connections": {
     "Daily 9AM Schedule": {
-      "main": [[{ "node": "Run EdgeRadar Monitor (Apify)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Configure Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Run EdgeRadar Monitor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Run EdgeRadar Monitor (Apify)": {
-      "main": [[{ "node": "Only Pricing Changes", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Only Pricing Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Only Pricing Changes": {
-      "main": [[{ "node": "Send Slack Alert", "type": "main", "index": 0 }], []]
+      "main": [
+        [
+          {
+            "node": "Format Slack Pricing Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Slack Pricing Report": {
+      "main": [
+        [
+          {
+            "node": "High Severity Alert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Severity Alert?": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Standard Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "templateCredsSetupCompleted": false,
-    "description": "Monitors competitor SaaS pricing pages daily using EdgeRadar on Apify and sends instant Slack alerts only when prices, tiers, or packaging change."
+    "description": "Monitors competitor SaaS pricing pages daily using EdgeRadar on Apify, formats exact price/tier changes, and routes high-severity vs standard alerts to Slack."
   }
 }
