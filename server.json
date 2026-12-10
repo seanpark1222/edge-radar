@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.seanpark1222/edgeradar-b2b-battlecard-pricing-monitor",
+  "title": "EdgeRadar B2B Competitor & Pricing Monitor",
+  "description": "SaaS pricing tiers, price-change diffs, tech stack signals and B2B battlecards for any domain list.",
+  "version": "1.0.0",
+  "websiteUrl": "https://edge-radar-ten.vercel.app",
+  "repository": {
+    "url": "https://github.com/seanpark1222/edge-radar",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=seanpark1222/edgeradar-b2b-battlecard-pricing-monitor",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token as 'Bearer <token>'. Create one at https://console.apify.com/settings/integrations",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
